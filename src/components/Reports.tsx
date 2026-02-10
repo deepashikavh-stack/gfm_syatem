@@ -82,11 +82,11 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
   const onTimeJobs = jobRequests.filter(j => j.completedTime && !j.isDelayed).length;
   const onTimeCompletionRate = completedJobs > 0 ? ((onTimeJobs / completedJobs) * 100) : 0;
   const delayedJobsRate = completedJobs > 0 ? ((delayedJobs / completedJobs) * 100) : 0;
-  
+
   // Calculate average delay duration (mock data - in hours)
   const avgDelayHours = delayedJobs > 0 ? 18 : 0; // Mock average
   const avgDelayDays = (avgDelayHours / 24).toFixed(1);
-  
+
   // Repeat delays by category
   const repeatDelaysByCategory = [
     { name: 'Electrical', delays: 3 },
@@ -218,9 +218,8 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
     <div className="flex h-[900px] overflow-hidden bg-gray-50">
       {/* Sidebar */}
       <div
-        className={`bg-[#5BA5A8] border-r border-gray-200 transition-all duration-300 flex flex-col h-full ${
-          sidebarCollapsed ? 'w-[60px]' : 'w-[200px]'
-        }`}
+        className={`bg-[#5BA5A8] border-r border-gray-200 transition-all duration-300 flex flex-col h-full ${sidebarCollapsed ? 'w-[60px]' : 'w-[200px]'
+          }`}
       >
         {/* Logo Area */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-white/20">
@@ -267,36 +266,33 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
         {/* Header */}
         <div className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 flex-shrink-0">
           <h1 className="text-[#1F3A93] text-2xl">Reports & Analytics</h1>
-          
+
           {/* Time Period Filters */}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setTimePeriod('daily')}
-              className={`px-4 py-2 rounded-lg text-sm transition-colors ${
-                timePeriod === 'daily'
+              className={`px-4 py-2 rounded-lg text-sm transition-colors ${timePeriod === 'daily'
                   ? 'bg-[#0A8C9D] text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
+                }`}
             >
               Daily
             </button>
             <button
               onClick={() => setTimePeriod('weekly')}
-              className={`px-4 py-2 rounded-lg text-sm transition-colors ${
-                timePeriod === 'weekly'
+              className={`px-4 py-2 rounded-lg text-sm transition-colors ${timePeriod === 'weekly'
                   ? 'bg-[#0A8C9D] text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
+                }`}
             >
               Weekly
             </button>
             <button
               onClick={() => setTimePeriod('monthly')}
-              className={`px-4 py-2 rounded-lg text-sm transition-colors ${
-                timePeriod === 'monthly'
+              className={`px-4 py-2 rounded-lg text-sm transition-colors ${timePeriod === 'monthly'
                   ? 'bg-[#0A8C9D] text-white'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
+                }`}
             >
               Monthly
             </button>
@@ -383,11 +379,10 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
-                      className={`w-5 h-5 ${
-                        star <= Math.round(parseFloat(averageRating))
+                      className={`w-5 h-5 ${star <= Math.round(parseFloat(averageRating))
                           ? 'text-yellow-500 fill-yellow-500'
                           : 'text-gray-300'
-                      }`}
+                        }`}
                     />
                   ))}
                 </div>
@@ -432,7 +427,7 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   </div>
                   <p className="text-xs text-gray-500">Jobs completed within promised date</p>
                   <div className="mt-3 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div 
+                    <div
                       className={`h-full ${onTimeCompletionRate >= 90 ? 'bg-green-500' : onTimeCompletionRate >= 75 ? 'bg-yellow-500' : 'bg-red-500'}`}
                       style={{ width: `${onTimeCompletionRate}%` }}
                     ></div>
@@ -453,7 +448,7 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   </div>
                   <p className="text-xs text-gray-500">Jobs completed after due date</p>
                   <div className="mt-3 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div 
+                    <div
                       className="h-full bg-red-500"
                       style={{ width: `${delayedJobsRate}%` }}
                     ></div>
@@ -525,27 +520,27 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   <BarChart data={getChartData()}>
                     <defs>
                       <linearGradient id="colorPending" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#FCD34D" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#FCD34D" stopOpacity={0.9} />
                       </linearGradient>
                       <linearGradient id="colorOngoing" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#60A5FA" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#60A5FA" stopOpacity={0.9} />
                       </linearGradient>
                       <linearGradient id="colorCompleted" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#34D399" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#34D399" stopOpacity={0.9} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E0E7FF" />
                     <XAxis dataKey="name" stroke="#6B7280" style={{ fontSize: '12px' }} />
                     <YAxis stroke="#6B7280" style={{ fontSize: '12px' }} />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
                         borderRadius: '8px',
                         border: '1px solid #E5E7EB'
-                      }} 
+                      }}
                     />
                     <Legend wrapperStyle={{ fontSize: '13px' }} />
                     <Bar dataKey="pending" fill="url(#colorPending)" name="Pending" radius={[8, 8, 0, 0]} />
@@ -567,7 +562,7 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   <PieChart>
                     <defs>
                       <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
-                        <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3"/>
+                        <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.3" />
                       </filter>
                     </defs>
                     <Pie
@@ -586,12 +581,12 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                         <Cell key={`cell-${index}`} fill={entry.color} filter="url(#shadow)" />
                       ))}
                     </Pie>
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
                         borderRadius: '8px',
                         border: '1px solid #E5E7EB'
-                      }} 
+                      }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -612,19 +607,19 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   <BarChart data={categoryData} layout="vertical">
                     <defs>
                       <linearGradient id="colorCategory" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="5%" stopColor="#6366F1" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#818CF8" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#6366F1" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#818CF8" stopOpacity={0.9} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E0E7FF" />
                     <XAxis type="number" stroke="#6B7280" style={{ fontSize: '12px' }} />
                     <YAxis dataKey="name" type="category" stroke="#6B7280" width={120} style={{ fontSize: '12px' }} />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
                         borderRadius: '8px',
                         border: '1px solid #E5E7EB'
-                      }} 
+                      }}
                     />
                     <Bar dataKey="value" fill="url(#colorCategory)" name="Jobs" radius={[0, 8, 8, 0]} />
                   </BarChart>
@@ -657,12 +652,12 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                         <Cell key={`cell-${index}`} fill={entry.color} filter="url(#shadow)" />
                       ))}
                     </Pie>
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
                         borderRadius: '8px',
                         border: '1px solid #E5E7EB'
-                      }} 
+                      }}
                     />
                   </PieChart>
                 </ResponsiveContainer>
@@ -730,35 +725,35 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   <BarChart data={performanceMetricsData} layout="vertical">
                     <defs>
                       <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#A78BFA" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#A78BFA" stopOpacity={0.9} />
                       </linearGradient>
                       <linearGradient id="grad2" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="5%" stopColor="#EC4899" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#F472B6" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#EC4899" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#F472B6" stopOpacity={0.9} />
                       </linearGradient>
                       <linearGradient id="grad3" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#FCD34D" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#FCD34D" stopOpacity={0.9} />
                       </linearGradient>
                       <linearGradient id="grad4" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#34D399" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#34D399" stopOpacity={0.9} />
                       </linearGradient>
                       <linearGradient id="grad5" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.9}/>
-                        <stop offset="95%" stopColor="#60A5FA" stopOpacity={0.9}/>
+                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.9} />
+                        <stop offset="95%" stopColor="#60A5FA" stopOpacity={0.9} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E0E7FF" />
                     <XAxis type="number" domain={[0, 100]} stroke="#6B7280" style={{ fontSize: '12px' }} />
                     <YAxis dataKey="name" type="category" stroke="#6B7280" width={110} style={{ fontSize: '12px' }} />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
                         borderRadius: '8px',
                         border: '1px solid #E5E7EB'
-                      }} 
+                      }}
                     />
                     <Bar dataKey="value" name="Score" radius={[0, 8, 8, 0]}>
                       <Cell fill="url(#grad1)" />
@@ -783,27 +778,27 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                   <ComposedChart data={enhancedTrendData}>
                     <defs>
                       <linearGradient id="trendPending" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="#FCD34D" stopOpacity={0.8}/>
+                        <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.8} />
+                        <stop offset="95%" stopColor="#FCD34D" stopOpacity={0.8} />
                       </linearGradient>
                       <linearGradient id="trendOngoing" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="#60A5FA" stopOpacity={0.8}/>
+                        <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8} />
+                        <stop offset="95%" stopColor="#60A5FA" stopOpacity={0.8} />
                       </linearGradient>
                       <linearGradient id="trendCompleted" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="#34D399" stopOpacity={0.8}/>
+                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.8} />
+                        <stop offset="95%" stopColor="#34D399" stopOpacity={0.8} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E0E7FF" />
                     <XAxis dataKey="name" stroke="#6B7280" style={{ fontSize: '12px' }} />
                     <YAxis stroke="#6B7280" style={{ fontSize: '12px' }} />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: 'rgba(255, 255, 255, 0.95)', 
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
                         borderRadius: '8px',
                         border: '1px solid #E5E7EB'
-                      }} 
+                      }}
                     />
                     <Legend wrapperStyle={{ fontSize: '13px' }} />
                     <Bar dataKey="pending" fill="url(#trendPending)" name="Pending" radius={[4, 4, 0, 0]} />
@@ -853,15 +848,14 @@ export function Reports({ jobRequests, onNavigate }: ReportsProps) {
                             Job #{job.id}
                           </span>
                           <span
-                            className={`px-2 py-1 rounded text-xs ${
-                              job.severity === 'Critical'
+                            className={`px-2 py-1 rounded text-xs ${job.severity === 'Critical'
                                 ? 'bg-red-100 text-red-800'
                                 : job.severity === 'High'
-                                ? 'bg-orange-100 text-orange-800'
-                                : job.severity === 'Medium'
-                                ? 'bg-yellow-100 text-yellow-800'
-                                : 'bg-green-100 text-green-800'
-                            }`}
+                                  ? 'bg-orange-100 text-orange-800'
+                                  : job.severity === 'Medium'
+                                    ? 'bg-yellow-100 text-yellow-800'
+                                    : 'bg-green-100 text-green-800'
+                              }`}
                           >
                             {job.severity}
                           </span>

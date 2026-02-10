@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { CheckCircle, Star, Calendar, User, Wrench, Tag, FileText } from 'lucide-react';
 import { StarRating } from './StarRating';
-import type { JobRequest } from '../App';
+import type { JobRequest } from '../types/job';
+import { feedbackService } from '../services/feedbackService';
 
 interface CustomerSatisfactionFormProps {
   job: JobRequest;
@@ -17,16 +18,30 @@ export function CustomerSatisfactionForm({ job, onClose }: CustomerSatisfactionF
   const [comments, setComments] = useState('');
   const [wouldRecommend, setWouldRecommend] = useState<'yes' | 'no' | ''>('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validate required field
     if (overallSatisfaction === 0) {
       return;
     }
 
-    setIsSubmitted(true);
-    setIsLocked(true);
+    try {
+      await feedbackService.submitFeedback({
+        jobId: job.id,
+        overallSatisfaction,
+        qualityOfWork,
+        timeliness,
+        comments,
+        wouldRecommend
+      });
+
+      setIsSubmitted(true);
+      setIsLocked(true);
+    } catch (error) {
+      console.error("Failed to submit feedback", error);
+      // Handle error (maybe show toast, but for now we just log)
+    }
   };
 
   const handleSkip = () => {
@@ -205,11 +220,10 @@ export function CustomerSatisfactionForm({ job, onClose }: CustomerSatisfactionF
               <button
                 type="submit"
                 disabled={overallSatisfaction === 0 || isLocked}
-                className={`flex-1 py-3 rounded-lg transition-colors ${
-                  overallSatisfaction === 0 || isLocked
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-[#5BA5A8] text-white hover:bg-[#0A8C9D]'
-                }`}
+                className={`flex-1 py-3 rounded-lg transition-colors ${overallSatisfaction === 0 || isLocked
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-[#5BA5A8] text-white hover:bg-[#0A8C9D]'
+                  }`}
               >
                 Submit Feedback
               </button>

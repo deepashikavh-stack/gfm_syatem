@@ -1,8 +1,15 @@
-import { useState } from 'react';
-import { X, ChevronLeft, Camera, Plus, Calendar, Clock, AlertCircle, ChevronDown, User, MapPin, Image as ImageIcon, Phone } from 'lucide-react';
-import type { JobRequest } from '../App';
+import { useState, useEffect } from 'react';
+import { X, ChevronLeft, Camera, Plus, Calendar as CalendarIcon, Clock, AlertCircle, ChevronDown, User, MapPin, Image as ImageIcon, Phone } from 'lucide-react';
+import type { JobRequest } from '../types/job';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import backgroundImage from 'figma:asset/073d7677ade4de78ad63cd3bbefda4bb21795387.png';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Calendar } from './ui/calendar';
+import { cn } from './ui/utils';
+import { format } from 'date-fns';
+import { jobService } from '../services/jobService';
+import { authService } from '../services/authService';
+import { notificationService } from '../services/notificationService';
 
 interface AttendJobDetailsProps {
   job: JobRequest;
@@ -14,6 +21,7 @@ interface AttendJobDetailsProps {
   onNavigateToAssets: () => void;
   onCategoryChange?: (id: string, category: string) => void;
   onSeverityChange?: (id: string, severity: 'Low' | 'Medium' | 'High' | 'Critical') => void;
+  currentUserId?: string;
 }
 
 export function AttendJobDetails({
@@ -26,16 +34,31 @@ export function AttendJobDetails({
   onNavigateToAssets,
   onCategoryChange,
   onSeverityChange,
+  currentUserId,
 }: AttendJobDetailsProps) {
   const [jobStatus, setJobStatus] = useState<'pending' | 'ongoing' | 'completed' | 'closed'>('pending');
   const [attendedTime, setAttendedTime] = useState('');
   const [completedTime, setCompletedTime] = useState('');
-  const [completionDates, setCompletionDates] = useState<string[]>([]);
+  const [completionDates, setCompletionDates] = useState<string[]>(job.expectedCompletionDates || []);
   const [selectedDate, setSelectedDate] = useState('');
   const [workRemarks, setWorkRemarks] = useState('');
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [additionalComments, setAdditionalComments] = useState('');
-  
+
+  // Sync state when job prop changes (Realtime)
+  useEffect(() => {
+    setAttendedTime(job.attendedTime || '');
+    setCompletedTime(job.completedTime || '');
+    setCompletionDates(job.expectedCompletionDates || []);
+    setWorkRemarks(job.workRemarks || '');
+    setAdditionalComments(job.additionalComments || '');
+    if (job.status === 'Completed') setJobStatus('completed');
+    else if (job.status === 'Closed') setJobStatus('closed');
+    else if (job.status === 'In Progress') setJobStatus('ongoing');
+    else setJobStatus('pending');
+  }, [job]);
+
   // New state for tabs
   const [selectedTechnician, setSelectedTechnician] = useState<string>('');
   const [showTechnicianDropdown, setShowTechnicianDropdown] = useState(false);
@@ -49,26 +72,36 @@ export function AttendJobDetails({
   const allFieldsFilled = selectedTechnician;
 
   const handleStartJob = () => {
-    const timestamp = new Date().toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+    const timestamp = new Date().toISOString();
+
     setAttendedTime(timestamp);
     setJobStatus('ongoing');
     onJobAttended(job.id, timestamp);
   };
 
-  const handleCompleteJob = () => {
-    const timestamp = new Date().toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const handleCompleteJob = async () => {
+    const timestamp = new Date().toISOString();
+
+    try {
+      // Save remarks, technician, and update status
+      await jobService.updateJob(job.id, {
+        workRemarks,
+        additionalComments,
+        status: 'Completed',
+        completedTime: timestamp
+      });
+
+      // Upload photos
+      if (currentUserId && photoFiles.length > 0) {
+        for (const file of photoFiles) {
+          await jobService.uploadJobPhoto(job.id, file, currentUserId);
+        }
+      }
+
+    } catch (error) {
+      console.error("Error saving job completion details", error);
+    }
+
     setCompletedTime(timestamp);
     setJobStatus('completed');
     onJobCompleted(job.id, timestamp, completionDates.length > 0, selectedDate);
@@ -83,46 +116,41 @@ export function AttendJobDetails({
     }, 2000);
   };
 
-  const handleAddCompletionDate = () => {
-    if (selectedDate) {
-      setCompletionDates([...completionDates, selectedDate]);
+  const handleAddCompletionDate = async () => {
+    if (selectedDate && completionDates.length < 3) {
+      const newDates = [...completionDates, selectedDate];
+      setCompletionDates(newDates);
       setSelectedDate('');
+
+      try {
+        // Persist to DB
+        await jobService.updateJob(job.id, {
+          expectedCompletionDates: newDates
+        });
+
+        // Notify Requester
+        if (job.requesterId) {
+          await notificationService.createNotification({
+            user_id: job.requesterId,
+            job_id: job.id,
+            title: 'Completion Date Updated',
+            message: `A new possible completion date has been set for your request "${job.title}": ${format(new Date(selectedDate), "PPP")}.`,
+            type: 'status_update'
+          });
+        }
+      } catch (err) {
+        console.error("Failed to update completion date", err);
+      }
     }
   };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files) {
-      const newPhotos = Array.from(files).map(file => URL.createObjectURL(file));
-      setUploadedPhotos([...uploadedPhotos, ...newPhotos]);
-    }
-  };
-
-  const getStatusColor = () => {
-    switch (jobStatus) {
-      case 'pending':
-        return 'bg-gray-500';
-      case 'ongoing':
-        return 'bg-blue-500';
-      case 'completed':
-        return 'bg-green-500';
-      case 'closed':
-        return 'bg-gray-800';
-    }
-  };
-
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case 'Low':
-        return 'bg-green-500 text-white';
-      case 'Medium':
-        return 'bg-yellow-500 text-white';
-      case 'High':
-        return 'bg-orange-500 text-white';
-      case 'Critical':
-        return 'bg-red-500 text-white';
-      default:
-        return 'bg-gray-500 text-white';
+      const newFiles = Array.from(files);
+      setPhotoFiles(prev => [...prev, ...newFiles]);
+      const newPhotos = newFiles.map(file => URL.createObjectURL(file));
+      setUploadedPhotos(prev => [...prev, ...newPhotos]);
     }
   };
 
@@ -207,10 +235,25 @@ export function AttendJobDetails({
                   {/* Uploaded Media */}
                   <div className="bg-white rounded-lg p-4 border border-gray-200">
                     <label className="block text-sm text-gray-500 mb-2.5">Uploaded Media</label>
-                    <div className="border border-gray-300 rounded-lg p-4 flex flex-col items-center justify-center gap-2 text-sm bg-gray-50">
-                      <ImageIcon className="w-6 h-6 text-gray-400" />
-                      <span className="text-gray-600">No media uploaded</span>
-                    </div>
+                    {job.photos && job.photos.length > 0 ? (
+                      <div className="grid grid-cols-3 gap-2">
+                        {job.photos.map((photo, index) => (
+                          <div key={index} className="aspect-square rounded-lg border border-gray-200 overflow-hidden bg-gray-50">
+                            <img
+                              src={photo}
+                              alt={`Evidence ${index + 1}`}
+                              className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                              onClick={() => window.open(photo, '_blank')}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="border border-gray-300 rounded-lg p-4 flex flex-col items-center justify-center gap-2 text-sm bg-gray-50">
+                        <ImageIcon className="w-6 h-6 text-gray-400" />
+                        <span className="text-gray-600">No media uploaded</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -270,32 +313,55 @@ export function AttendJobDetails({
               <div className="bg-white/95 rounded-xl p-5 border border-gray-200 shadow-sm">
                 <label className="block text-sm text-gray-500 mb-3">Possible Date of Completion</label>
                 <div className="flex gap-2">
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    onChange={(e) => setSelectedDate(e.target.value)}
-                    disabled={!allFieldsFilled || jobStatus !== 'pending'}
-                    className={`flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-base focus:outline-none focus:ring-2 focus:ring-[#5BA5A8] ${
-                      !allFieldsFilled || jobStatus !== 'pending' ? 'bg-gray-100 cursor-not-allowed' : ''
-                    }`}
-                  />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        disabled={!allFieldsFilled || (jobStatus !== 'pending' && jobStatus !== 'ongoing') || completionDates.length >= 3}
+                        className={cn(
+                          "flex-1 px-4 py-2.5 border border-gray-200 rounded-lg text-base flex items-center justify-between transition-colors",
+                          (!allFieldsFilled || (jobStatus !== 'pending' && jobStatus !== 'ongoing') || completionDates.length >= 3) && "bg-gray-100 cursor-not-allowed opacity-50",
+                          selectedDate ? "text-gray-900" : "text-gray-400"
+                        )}
+                      >
+                        {selectedDate ? (
+                          format(new Date(selectedDate), "PPP")
+                        ) : (
+                          <span>Pick a date</span>
+                        )}
+                        <CalendarIcon className="h-4 w-4 opacity-50" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate ? new Date(selectedDate) : undefined}
+                        onSelect={(date) => {
+                          if (date) {
+                            setSelectedDate(date.toISOString());
+                          }
+                        }}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                   <button
                     onClick={handleAddCompletionDate}
-                    disabled={!selectedDate || !allFieldsFilled || jobStatus !== 'pending'}
-                    className={`px-5 py-2.5 rounded-lg text-base transition-colors ${
-                      selectedDate && allFieldsFilled && jobStatus === 'pending'
-                        ? 'bg-[#0A8C9D] text-white hover:bg-[#097280]'
-                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    }`}
+                    disabled={!selectedDate || !allFieldsFilled || (jobStatus !== 'pending' && jobStatus !== 'ongoing') || completionDates.length >= 3}
+                    className={`px-5 py-2.5 rounded-lg text-base transition-colors ${selectedDate && allFieldsFilled && (jobStatus === 'pending' || jobStatus === 'ongoing') && completionDates.length < 3
+                      ? 'bg-[#0A8C9D] text-white hover:bg-[#097280]'
+                      : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                      }`}
                   >
                     <Plus className="w-5 h-5" />
                   </button>
                 </div>
-                
+
                 {/* Previous Completion Dates */}
                 {completionDates.length > 0 && (
                   <div className="mt-3 space-y-1.5">
-                    <p className="text-sm text-gray-500">Previous Dates (Extended):</p>
+                    <p className="text-sm text-gray-500">
+                      {completionDates.length >= 3 ? 'Max completion dates reached:' : 'Completion Dates History:'}
+                    </p>
                     {completionDates.map((date, index) => (
                       <div key={index} className="text-sm text-gray-700 bg-gray-50 px-3 py-2 rounded">
                         {new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
@@ -310,13 +376,12 @@ export function AttendJobDetails({
             <button
               onClick={handleStartJob}
               disabled={!allFieldsFilled || jobStatus !== 'pending'}
-              className={`w-full py-3.5 rounded-lg transition-colors text-base shadow-md font-medium ${
-                jobStatus === 'ongoing'
-                  ? 'bg-blue-600 text-white cursor-default'
-                  : allFieldsFilled && jobStatus === 'pending'
+              className={`w-full py-3.5 rounded-lg transition-colors text-base shadow-md font-medium ${jobStatus === 'ongoing'
+                ? 'bg-blue-600 text-white cursor-default'
+                : allFieldsFilled && jobStatus === 'pending'
                   ? 'bg-green-600 text-white hover:bg-green-700'
                   : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              }`}
+                }`}
             >
               {jobStatus === 'ongoing' ? 'Ongoing' : 'Start Job'}
             </button>
@@ -328,7 +393,11 @@ export function AttendJobDetails({
                   <Clock className="w-6 h-6 text-blue-600" />
                   <div>
                     <p className="text-blue-900 font-medium">Job Started</p>
-                    <p className="text-blue-700">{attendedTime}</p>
+                    <p className="text-blue-700">
+                      {attendedTime.includes('T') || attendedTime.includes('-')
+                        ? format(new Date(attendedTime), "MMM d, yyyy, hh:mm a")
+                        : attendedTime}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -339,15 +408,14 @@ export function AttendJobDetails({
               <>
                 <div className="bg-white/95 rounded-xl p-5 border-2 border-gray-300 shadow-sm">
                   <h3 className="text-base text-[#0A8C9D] mb-4">Upload Work Evidence</h3>
-                  
+
                   <div className="space-y-5">
                     {/* Photo Upload */}
                     <div>
                       <label className="block text-sm text-gray-500 mb-3">Photos of Completed Job</label>
                       <div className="flex items-center gap-2">
-                        <label className={`flex-1 border-2 border-dashed rounded-lg p-4 flex items-center justify-center gap-2 cursor-pointer transition-colors text-sm ${
-                          jobStatus === 'completed' || jobStatus === 'closed' ? 'border-gray-200 bg-gray-50 cursor-not-allowed' : 'border-gray-300 hover:border-[#5BA5A8]'
-                        }`}>
+                        <label className={`flex-1 border-2 border-dashed rounded-lg p-4 flex items-center justify-center gap-2 cursor-pointer transition-colors text-sm ${jobStatus === 'completed' || jobStatus === 'closed' ? 'border-gray-200 bg-gray-50 cursor-not-allowed' : 'border-gray-300 hover:border-[#5BA5A8]'
+                          }`}>
                           <Camera className="w-6 h-6 text-gray-400" />
                           <span className="text-gray-600">Upload Photos</span>
                           <input
@@ -360,7 +428,7 @@ export function AttendJobDetails({
                           />
                         </label>
                       </div>
-                      
+
                       {uploadedPhotos.length > 0 && (
                         <div className="grid grid-cols-4 gap-2 mt-3">
                           {uploadedPhotos.map((photo, index) => (
@@ -384,9 +452,8 @@ export function AttendJobDetails({
                         onChange={(e) => setWorkRemarks(e.target.value)}
                         disabled={jobStatus === 'completed' || jobStatus === 'closed'}
                         placeholder="Add work notes, materials used, issues encountered..."
-                        className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5BA5A8] resize-none ${
-                          jobStatus === 'completed' || jobStatus === 'closed' ? 'bg-gray-100 cursor-not-allowed' : ''
-                        }`}
+                        className={`w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#5BA5A8] resize-none ${jobStatus === 'completed' || jobStatus === 'closed' ? 'bg-gray-100 cursor-not-allowed' : ''
+                          }`}
                         rows={4}
                       />
                     </div>
@@ -410,7 +477,11 @@ export function AttendJobDetails({
                       <Clock className="w-6 h-6 text-green-600" />
                       <div>
                         <p className="text-green-900 font-medium">Job Completed</p>
-                        <p className="text-green-700">{completedTime}</p>
+                        <p className="text-green-700">
+                          {completedTime.includes('T') || completedTime.includes('-')
+                            ? format(new Date(completedTime), "MMM d, yyyy, hh:mm a")
+                            : completedTime}
+                        </p>
                       </div>
                     </div>
                   </div>

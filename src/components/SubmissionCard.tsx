@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Mic, Image, ArrowRight } from 'lucide-react';
 
 interface SubmissionCardProps {
-  onSubmit: () => void;
+  onSubmit: (data: { issue: string; photos: File[] }) => void;
+  userName?: string;
 }
 
-export function SubmissionCard({ onSubmit }: SubmissionCardProps) {
+export function SubmissionCard({ onSubmit, userName = 'User' }: SubmissionCardProps) {
   const [issue, setIssue] = useState('');
   const [uploadedPhotos, setUploadedPhotos] = useState<File[]>([]);
   const [isRecording, setIsRecording] = useState(false);
@@ -17,14 +18,14 @@ export function SubmissionCard({ onSubmit }: SubmissionCardProps) {
   };
 
   const handleSubmit = () => {
-    onSubmit();
+    onSubmit({ issue, photos: uploadedPhotos });
   };
 
   return (
     <div className="w-full max-w-md bg-[#5BA5A8]/90 backdrop-blur-sm rounded-3xl shadow-2xl pt-[40px] pr-[40px] pb-[30px] pl-[40px] p-[40px]">
       {/* Greeting */}
       <div className="text-center mb-6">
-        <h2 className="text-white text-xl mb-1">Hi Natasha !</h2>
+        <h2 className="text-white text-xl mb-1">Hi {userName.split(' ')[0]} !</h2>
         <p className="text-white/90 text-sm">We are here to help you</p>
       </div>
 

@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { 
-  LayoutDashboard, 
-  Package, 
-  FileText, 
-  Database, 
-  BarChart3, 
-  Settings, 
-  LogOut, 
-  ChevronLeft, 
+import {
+  LayoutDashboard,
+  Package,
+  FileText,
+  Database,
+  BarChart3,
+  Settings,
+  LogOut,
+  ChevronLeft,
   ChevronRight,
   Search,
   Plus,
@@ -193,11 +193,11 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
   // Filter assets based on selected filters
   const filteredAssets = SAMPLE_ASSETS.filter(asset => {
     const matchesSearch = asset.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         asset.id.toLowerCase().includes(searchQuery.toLowerCase());
+      asset.id.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === 'All' || asset.category === categoryFilter;
     const matchesLocation = locationFilter === 'All' || asset.location === locationFilter;
     const matchesStatus = statusFilter === 'All' || asset.condition === statusFilter;
-    
+
     return matchesSearch && matchesCategory && matchesLocation && matchesStatus;
   });
 
@@ -220,10 +220,9 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
       </div>
 
       {/* Sidebar */}
-      <div 
-        className={`bg-[#5BA5A8] border-r border-gray-200 transition-all duration-300 flex flex-col relative z-10 h-full ${
-          sidebarCollapsed ? 'w-[60px]' : 'w-[200px]'
-        }`}
+      <div
+        className={`bg-[#5BA5A8] border-r border-gray-200 transition-all duration-300 flex flex-col relative z-10 h-full ${sidebarCollapsed ? 'w-[60px]' : 'w-[200px]'
+          }`}
       >
         {/* Logo Area */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-white/20">
@@ -287,7 +286,7 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
           <h1 className="text-[#1F3A93] text-2xl">GFM Assets</h1>
           <div className="flex items-center gap-3">
             {/* Service Alerts Button */}
-            <button 
+            <button
               onClick={() => setNotificationsPanelOpen(true)}
               className="bg-white border border-[#5BA5A8] text-[#5BA5A8] px-4 py-2 rounded-lg hover:bg-[#5BA5A8] hover:text-white transition-colors flex items-center gap-2 relative"
             >
@@ -299,7 +298,7 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
                 </span>
               )}
             </button>
-            
+
             {/* Add New Asset Button */}
             <button className="bg-[#5BA5A8] text-white px-4 py-2 rounded-lg hover:bg-[#4A9499] transition-colors flex items-center gap-2">
               <Plus className="w-4 h-4" />
@@ -431,10 +430,10 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
                 </thead>
                 <tbody className="divide-y divide-gray-200">
                   {filteredAssets.map((asset) => {
-                    const statusColor = 
+                    const statusColor =
                       asset.condition === 'Active' ? 'bg-green-100 text-green-800' :
-                      asset.condition === 'Under Repair' ? 'bg-orange-100 text-orange-800' :
-                      'bg-red-100 text-red-800';
+                        asset.condition === 'Under Repair' ? 'bg-orange-100 text-orange-800' :
+                          'bg-red-100 text-red-800';
 
                     return (
                       <tr key={asset.id} className="hover:bg-gray-50 transition-colors">
@@ -470,11 +469,11 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
       {notificationsPanelOpen && (
         <>
           {/* Backdrop */}
-          <div 
+          <div
             className="fixed inset-0 bg-black/20 z-40"
             onClick={() => setNotificationsPanelOpen(false)}
           ></div>
-          
+
           {/* Notification Panel */}
           <div className="fixed top-0 right-0 w-[380px] h-full bg-white shadow-2xl z-50 flex flex-col border-l border-gray-200 animate-slide-in">
             {/* Header */}
@@ -502,7 +501,7 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
                   let statusBadgeBg = '';
                   let statusBadgeTextColor = '';
                   let leftBorderColor = '';
-                  
+
                   if (notification.priority === 'urgent') {
                     statusBadgeText = notification.timeRemaining === '3 days' ? '3 Days Left' : '1 Week Left';
                     statusBadgeBg = 'bg-red-100';
@@ -521,7 +520,7 @@ export function GFMAssets({ onNavigate }: GFMAssetsProps) {
                   }
 
                   return (
-                    <div 
+                    <div
                       key={index}
                       className={`bg-white rounded-xl border border-gray-200 ${leftBorderColor} border-l-4 shadow-sm hover:shadow-md transition-all cursor-pointer`}
                     >

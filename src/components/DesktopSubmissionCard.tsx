@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { Mic, Image, Upload } from 'lucide-react';
 
 interface DesktopSubmissionCardProps {
-  onSubmit: () => void;
+  onSubmit: (data: {
+    employeeCode: string;
+    designation: string;
+    department: string;
+    contactNumber: string;
+    issueDescription: string;
+    photos: File[]
+  }) => void;
 }
 
 export function DesktopSubmissionCard({ onSubmit }: DesktopSubmissionCardProps) {
@@ -30,7 +37,10 @@ export function DesktopSubmissionCard({ onSubmit }: DesktopSubmissionCardProps) 
   };
 
   const handleSubmit = () => {
-    onSubmit();
+    onSubmit({
+      ...formData,
+      photos: uploadedPhotos
+    });
   };
 
   return (

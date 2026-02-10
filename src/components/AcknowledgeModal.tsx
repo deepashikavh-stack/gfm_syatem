@@ -1,14 +1,23 @@
+import { useState, useEffect } from 'react';
 import { CheckCircle } from 'lucide-react';
-import type { WorkOrder } from '../App';
+import type { JobRequest } from '../types/job';
 
 interface AcknowledgeModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
-  workOrder: WorkOrder | null;
+  onConfirm: (message: string) => void;
+  job: JobRequest | null;
 }
 
-export function AcknowledgeModal({ isOpen, onClose, onConfirm, workOrder }: AcknowledgeModalProps) {
+export function AcknowledgeModal({ isOpen, onClose, onConfirm, job }: AcknowledgeModalProps) {
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (job) {
+      setMessage(`Your request for "${job.title}" has been acknowledged and is now being reviewed.`);
+    }
+  }, [job]);
+
   if (!isOpen) return null;
 
   return (
@@ -26,32 +35,42 @@ export function AcknowledgeModal({ isOpen, onClose, onConfirm, workOrder }: Ackn
               <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mb-4">
                 <CheckCircle className="w-8 h-8 text-[#0A8C9D]" />
               </div>
-              <h3 className="text-black mb-2">Send Acknowledgement Message?</h3>
-              {workOrder && (
-                <div className="mt-4 p-4 bg-gray-50 rounded-xl w-full">
-                  <p className="text-gray-600 mb-1">Work Order</p>
-                  <p className="text-gray-900">{workOrder.woNumber}</p>
-                  <p className="text-gray-700 mt-2">{workOrder.issue}</p>
-                  <p className="text-gray-600 mt-1">Requester: {workOrder.requester}</p>
+              <h3 className="text-black text-lg font-semibold mb-2">Send Acknowledgement?</h3>
+
+              {job && (
+                <div className="mt-2 mb-4 p-3 bg-gray-50 rounded-xl w-full text-left">
+                  <p className="text-xs text-gray-500 uppercase font-semibold">Job ID: #{job.id.slice(0, 8)}</p>
+                  <p className="text-gray-900 font-medium truncate">{job.title}</p>
+                  <p className="text-sm text-gray-600 truncate">{job.description}</p>
+                  <div className="mt-2 pt-2 border-t border-gray-200">
+                    <p className="text-xs text-gray-500 mb-1">Message to Requester:</p>
+                    <textarea
+                      className="w-full text-sm p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0A8C9D] focus:border-transparent outline-none resize-none bg-white"
+                      rows={3}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                    />
+                  </div>
                 </div>
               )}
-              <p className="text-gray-600 mt-4">
-                This will notify the requester that their request has been received and is being reviewed.
+
+              <p className="text-sm text-gray-500">
+                This will update the job status and notify the requester.
               </p>
             </div>
 
             <div className="flex gap-3">
               <button
                 onClick={onClose}
-                className="flex-1 px-6 py-3 bg-gray-200 text-gray-900 rounded-xl hover:bg-gray-300 transition-colors"
+                className="flex-1 px-6 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors font-medium"
               >
                 Cancel
               </button>
               <button
-                onClick={onConfirm}
-                className="flex-1 px-6 py-3 bg-[#0A8C9D] text-white rounded-xl hover:bg-[#097889] transition-colors"
+                onClick={() => onConfirm(message)}
+                className="flex-1 px-6 py-3 bg-[#0A8C9D] text-white rounded-xl hover:bg-[#097889] transition-colors font-semibold shadow-lg shadow-[#0A8C9D]/20"
               >
-                Yes, Send
+                Send & Acknowledge
               </button>
             </div>
           </div>
